@@ -5,6 +5,24 @@ const TODOS = 'todos'
 
 export function ToDoProvider({ children }) {
 
+    const [showDialog, setShowDialog] = useState(false)
+
+    const [selectedTodo, setSelectedTodo] = useState()
+
+    const openFormTodoDialog = (todo) => {
+        if (todo) {
+            setSelectedTodo(todo)
+            
+        }
+        setShowDialog(true)
+    }
+
+    const closeFormTodoDialog = () => {
+        setShowDialog(false)
+        setSelectedTodo(null)
+    }
+
+
     const savedTodos = localStorage.getItem(TODOS)
 
     const [todos, setTodos] = useState(savedTodos ? JSON.parse(savedTodos) : [])
@@ -44,19 +62,39 @@ export function ToDoProvider({ children }) {
             })
         })
     }
+     const editTodo = (formData) => {
+        setTodos(prevState => {
+            return prevState.map(t => {
+                if (t.id == selectedTodo.id) {
+                    return {
+                        ...t,
+                        description: formData.get('description')
+                    }
+                }
+                return t
+            })
+        })
+    }
 
     const deleteTodo = (todo) => {
         setTodos(prevState => {
             return prevState.filter(t => t.id != todo.id)
         })
     }
+
+
     return (
         <TodoContext
             value={{
                 todos,
                 addTodo,
                 toggleTodoCompleted,
-                deleteTodo
+                deleteTodo,
+                showDialog,
+                openFormTodoDialog,
+                closeFormTodoDialog,
+                selectedTodo,
+                editTodo
 
             }}
         >

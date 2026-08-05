@@ -1,4 +1,4 @@
-import { useState, use } from 'react'
+import { use } from 'react'
 import { ChecklistsWrapper } from "./components/ChecklistsWrapper"
 import { Container } from "./components/Container"
 import { FabButton } from "./components/FabButton"
@@ -11,19 +11,19 @@ import { Button } from "./components/Button"
 import { ToDoForm } from "./components/ToDoForm"
 import { ToDoGroup } from "./components/ToDoGroup"
 import TodoContext from "./components/ToDoProvider/TodoContext"
+import { EmptyState } from "./components/EmptyState"
 
 
 function App() {
-  const [showDialog, setShowDialog] = useState(false)
-  const { todos, addTodo } = use(TodoContext)
+  const { todos, addTodo, showDialog, openFormTodoDialog, closeFormTodoDialog, selectedTodo, editTodo} = use(TodoContext)
 
-  const toggleDialog = () => {
-    setShowDialog(!showDialog)
-  }
-
-  const handleFormSubmit = (FormData) => {
-    addTodo(FormData)
-    toggleDialog()
+  const handleFormSubmit = (formData) => {
+    if (selectedTodo) {
+      editTodo(formData)
+    } else{
+      addTodo(formData)
+    }
+    closeFormTodoDialog()
 
   }
 
@@ -40,15 +40,19 @@ function App() {
             heading="Para estudar"
             items={todos.filter(t => !t.completed)}
           />
+          {todos.length == 0 && <EmptyState/>}
           <ToDoGroup
             heading="Concluído"
             items={todos.filter(t => t.completed)}
           />
           <Footer>
-            <Dialog isOpen={showDialog} onClose={toggleDialog}>
-              <ToDoForm onSubmit={handleFormSubmit} />
+            <Dialog isOpen={showDialog} onClose={closeFormTodoDialog}>
+              <ToDoForm 
+                onSubmit={handleFormSubmit}
+                defaultValue={selectedTodo?.description}
+              />
             </Dialog>
-            <FabButton onClick={toggleDialog}>
+            <FabButton onClick={() => openFormTodoDialog()}>
               <IconPlus />
             </FabButton>
           </Footer>
