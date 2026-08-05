@@ -1,3 +1,4 @@
+import {useState} from 'react'
 import { ChecklistsWrapper } from "./components/ChecklistsWrapper"
 import { Container } from "./components/Container"
 import { FabButton } from "./components/FabButton"
@@ -9,6 +10,10 @@ import { SubHeading } from "./components/SubHeading"
 import { ToDoItem } from "./components/ToDoItem"
 import { ToDoList } from "./components/ToDoList"
 import { Dialog } from "./components/Dialog"
+import { Button } from "./components/Button"
+import { ToDoForm } from "./components/ToDoForm"
+
+
 
 const todos = [
   {
@@ -53,6 +58,17 @@ const completed = [
 
 function App() {
 
+  const [showDialog, setShowDialog] = useState(false)
+
+  const toggleDialog = () => {
+    setShowDialog(!showDialog)
+  }
+
+  const addTodo = () => {
+    console.log('Precisamos add novo todo')
+    toggleDialog()
+  }
+
   return (
     <main>
       <Container>
@@ -61,7 +77,6 @@ function App() {
             <IconSchool /> Plano de estudos
           </Heading>
         </Header>
-        <Dialog/>
         <ChecklistsWrapper>
           <SubHeading>Para estudar</SubHeading>
           <ToDoList>
@@ -76,7 +91,10 @@ function App() {
             })}
           </ToDoList>
           <Footer>
-            <FabButton>
+            <Dialog isOpen={showDialog} onClose={toggleDialog}>
+              <ToDoForm onSubmit={addTodo}/>
+            </Dialog>
+            <FabButton onClick={toggleDialog}>
               <IconPlus />
             </FabButton>
           </Footer>
